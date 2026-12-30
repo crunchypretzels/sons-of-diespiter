@@ -93,7 +93,7 @@
 /datum/advclass/bathworker/harlot
 	name = "Harlot"
 	tutorial = "You're no stranger to selling your flesh, a veteran whore who's done your business in back alleys and brothels long enough to know the game. Yours has been a hard life, and you've learned a few things doing what you've needed to survive. You may not be fit for a noble's bed, but the workers and soldiers pay well enough."
-	outfit = /datum/outfit/job/bathworkerghtmaiden/harlot
+	outfit = /datum/outfit/job/bathworker/harlot
 	category_tags = list(CTAG_BATHWORKER)
 
 	traits_applied = list(TRAIT_LIGHT_STEP, TRAIT_NUTCRACKER, TRAIT_GOOD_MASSEUR)
@@ -122,7 +122,7 @@
 		/datum/language/thievescant,
 	)
 
-/datum/outfit/job/bathworkerghtmaiden/harlot/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/bathworker/harlot/pre_equip(mob/living/carbon/human/H)
 	..()
 	var/pinroll = rand(1, 20)
 	switch(pinroll)
@@ -247,7 +247,7 @@
 		<b>Selected class:</b> <a href="?src=[REF(src)];class=1">[favorite_name]</a><br/><br/>
 		<i>Set your advertisement here to automatically enroll with the Rosewall on spawn. You'll be set to 'Available' status immediately if this is set.</i><br/>
 		<b>Rosewall advertisement:</b> <a href="?src=[REF(src)];maiden_ad=1">Edit</a>
-		[roleprefs["maiden_ad"] ? "<hr/>[html_encode(roleprefs["maiden_ad"])]<hr/>":""]
+		[roleprefs["maiden_ad"] ? "<hr/>[roleprefs["maiden_ad"]]<hr/>":""]
 		<center><a href="?src=[REF(src)];subprefsexit=1">EXIT</a>\t\t<a href="?src=[REF(src)];subprefsreset=1">RESET</a></center>
 	"}
 	var/datum/browser/popup = new(user, "[JOB_SUBPREFS_WINDOW_ID]", "<div align='center'>[title] Preferences</div>", 500, 350)

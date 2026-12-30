@@ -115,7 +115,7 @@
 	var/HTML = {"
 		<i>Set your advertisement here to automatically enroll with the Rosewall on spawn. You'll be set to 'Available' status immediately if this is set.</i><br/>
 		<b>Rosewall advertisement:</b> <a href="?src=[REF(src)];master_ad=1">Edit</a>
-		[roleprefs["master_ad"] ? "<hr/>[html_encode(roleprefs["master_ad"])]<hr/>":""]
+		[roleprefs["master_ad"] ? "<hr/>[roleprefs["master_ad"]]<hr/>":""]
 		<center><a href="?src=[REF(src)];subprefsexit=1">EXIT</a>\t\t<a href="?src=[REF(src)];subprefsreset=1">RESET</a></center>
 	"}
 	var/datum/browser/popup = new(user, "[JOB_SUBPREFS_WINDOW_ID]", "<div align='center'>[title] Preferences</div>", 500, 350)
