@@ -79,7 +79,7 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 	update_all_boards()
 	return TRUE
 
-/obj/structure/roguemachine/rosewall/proc/set_worker_advert(mob/living/carbon/human/H, message)
+/obj/structure/roguemachine/rosewall/proc/loadout_worker_advert(mob/living/carbon/human/H, message)
 	if(!is_bathhouse_worker(H))
 		return FALSE
 	rosewall_adverts[H.real_name] = list("status" = ROSEWALL_STATUS_AVAILABLE, "mob" = H, "message" = message)

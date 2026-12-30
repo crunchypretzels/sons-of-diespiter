@@ -131,5 +131,5 @@
 	if(!roleprefs["master_ad"])
 		return
 	for(var/obj/structure/roguemachine/rosewall/board in SSroguemachine.rosewalls)
-		board.set_worker_advert(H, roleprefs["master_ad"])
+		board.loadout_worker_advert(H, roleprefs["master_ad"])
 		break
