@@ -31,6 +31,8 @@
 		/datum/advclass/bathworker/harlot,
 		/datum/advclass/bathworker/courtesan
 	)
+	has_subprefs = TRUE
+	default_subprefs = list("favorite_advclass" = null, "maiden_ad" = null)
 
 /datum/outfit/job/roguetown/bathworker
 	name = "Bathhouse Attendant"
@@ -222,3 +224,44 @@
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/massage)
 		H.set_blindness(0)
 		SStreasury.grant_savings(ECONOMIC_UPPER_CLASS, H)
+
+/datum/job/roguetown/bathworker/Topic(href, list/href_list) // code from here on out is nearly identical to mercenary.dm with some minor changes
+	var/client/C = usr.client
+	if(!C || !C.prefs)
+		return
+	var/list/roleprefs = get_roleprefs(C)
+	if(href_list["maiden_ad"])
+		roleprefs["maiden_ad"] = tgui_input_text(usr, "How do you advertise yourself?", "Rosewall", max_length=300)
+		update_subprefs_window(usr)
+	. = ..()
+
+/datum/job/roguetown/bathworker/update_subprefs_window(mob/user)
+	var/client/C = usr.client
+	if(!C || !C.prefs)
+		return
+	var/list/roleprefs = get_roleprefs(C)
+	var/datum/advclass/favorite = roleprefs["favorite_advclass"]
+	var/favorite_name = favorite ? favorite::name : "Choose"
+	var/HTML = {"
+		<i>You can choose a favorite subclass here. You'll automatically select this subclass on roundstart if possible.</i><br/><br/>
+		<b>Selected class:</b> <a href="?src=[REF(src)];class=1">[favorite_name]</a><br/><br/>
+		<i>Set your advertisement here to automatically enroll with the Rosewall on spawn. You'll be set to 'Available' status immediately if this is set.</i><br/>
+		<b>Rosewall advertisement:</b> <a href="?src=[REF(src)];maiden_ad=1">Edit</a>
+		[roleprefs["maiden_ad"] ? "<hr/>[html_encode(roleprefs["maiden_ad"])]<hr/>":""]
+		<center><a href="?src=[REF(src)];subprefsexit=1">EXIT</a>\t\t<a href="?src=[REF(src)];subprefsreset=1">RESET</a></center>
+	"}
+	var/datum/browser/popup = new(user, "[JOB_SUBPREFS_WINDOW_ID]", "<div align='center'>[title] Preferences</div>", 500, 350)
+	popup.set_content(HTML)
+	popup.open(FALSE)
+	if(winexists(usr, "[JOB_SUBPREFS_WINDOW_ID]"))
+		winset(usr, "[JOB_SUBPREFS_WINDOW_ID]", "focus=true")
+
+/datum/advclass/bathworker/post_equip(mob/living/carbon/human/H)
+	. = ..()
+	var/datum/job/roguetown/bathworker/bathworker_job = SSjob.GetJob(H.job)
+	var/list/roleprefs = bathworker_job?.get_roleprefs(H.client)
+	if(!roleprefs || !roleprefs["maiden_ad"])
+		return
+	for(var/obj/structure/roguemachine/rosewall/board in SSroguemachine.rosewalls)
+		board.set_worker_advert(H, roleprefs["maiden_ad"])
+		break

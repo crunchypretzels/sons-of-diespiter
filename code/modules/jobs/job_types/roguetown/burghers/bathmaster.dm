@@ -31,7 +31,7 @@
 	job_subclasses = list(
 		/datum/advclass/bathmaster
 	)
-	has_subprefs = FALSE // only one subclass
+	has_subprefs = TRUE
 
 
 /datum/advclass/bathmaster
@@ -96,3 +96,40 @@
 		H.dna.species.soundpack_m = GLOB.voice_packs[/datum/voicepack/male/zeth]
 	else if(should_wear_femme_clothes(H))
 		armor = /obj/item/clothing/suit/roguetown/armor/armordress/alt
+
+/datum/job/roguetown/bathmaster/Topic(href, list/href_list) // see bathmaiden/merc
+	var/client/C = usr.client
+	if(!C || !C.prefs)
+		return
+	var/list/roleprefs = get_roleprefs(C)
+	if(href_list["master_ad"])
+		roleprefs["master_ad"] = tgui_input_text(usr, "How do you advertise yourself?", "Rosewall", max_length=300)
+		update_subprefs_window(usr)
+	. = ..()
+
+/datum/job/roguetown/bathmaster/update_subprefs_window(mob/user)
+	var/client/C = usr.client
+	if(!C || !C.prefs)
+		return
+	var/list/roleprefs = get_roleprefs(C)
+	var/HTML = {"
+		<i>Set your advertisement here to automatically enroll with the Rosewall on spawn. You'll be set to 'Available' status immediately if this is set.</i><br/>
+		<b>Rosewall advertisement:</b> <a href="?src=[REF(src)];master_ad=1">Edit</a>
+		[roleprefs["master_ad"] ? "<hr/>[html_encode(roleprefs["master_ad"])]<hr/>":""]
+		<center><a href="?src=[REF(src)];subprefsexit=1">EXIT</a>\t\t<a href="?src=[REF(src)];subprefsreset=1">RESET</a></center>
+	"}
+	var/datum/browser/popup = new(user, "[JOB_SUBPREFS_WINDOW_ID]", "<div align='center'>[title] Preferences</div>", 500, 350)
+	popup.set_content(HTML)
+	popup.open(FALSE)
+	if(winexists(usr, "[JOB_SUBPREFS_WINDOW_ID]"))
+		winset(usr, "[JOB_SUBPREFS_WINDOW_ID]", "focus=true")
+
+/datum/advclass/bathmaster/post_equip(mob/living/carbon/human/H)
+	. = ..()
+	var/datum/job/roguetown/bathmaster/bathmaster_job = SSjob.GetJob(H.job)
+	var/list/roleprefs = bathmaster_job?.get_roleprefs(H.client)
+	if(!roleprefs["master_ad"])
+		return
+	for(var/obj/structure/roguemachine/rosewall/board in SSroguemachine.rosewalls)
+		board.set_worker_advert(H, roleprefs["master_ad"])
+		break
